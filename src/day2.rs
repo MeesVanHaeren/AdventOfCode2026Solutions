@@ -12,7 +12,6 @@ use std::cmp::Ordering;
 
 
 pub fn solve(input : String) -> String {
-    println!("sorted, the input is: {}" ,sort_waypoints(&input));
         format!("Distance traveled as-is : {} Optimal distance traveled : {}",give_route_distance(&input),give_route_distance(&sort_waypoints(&input)))
     }
     
