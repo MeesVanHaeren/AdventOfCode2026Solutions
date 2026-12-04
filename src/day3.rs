@@ -1,11 +1,9 @@
 use std::collections::HashSet;
-use std::cmp::min;
 
 pub fn solve(input : String) -> String{
     let mut grid : HashSet<(i32, i32)> = HashSet::new();
     let mut row = 0;
     let mut column = 0;
-    let mut width : i32 = 0;
     for character in input.chars() {
         match character {
             '#' => {
@@ -16,43 +14,14 @@ pub fn solve(input : String) -> String{
                 column += 1;
             },
             '\n'=> {
-                width = column-1;
                 column = 0;
                 row += 1;
             }
             _ => panic!("Unexpected character \"{}\" in parser", character)
         }
     }
-    let height = row;
-
-    // println!("Grid has a grid of {} {}",width,height);
 
     let mut squares_straight = 0;
-
-    for tree in &grid {
-        let squares_to_check = min(width - tree.0, height - tree.1);
-
-        for size in 1..squares_to_check+1 {
-            // println!("Checking for square at ({},{}) with size {}",tree.0,tree.1,size);
-            let current_tree = tree;
-            let transformation : (i32,i32) = (size,0);
-            let possible_tree : (i32,i32) = transform(&current_tree, &transformation);
-            if grid.contains(&possible_tree) {
-                let current_tree = possible_tree;
-                let transformation : (i32,i32) = rotate(&transformation,90_f64);
-                let possible_tree : (i32,i32) = transform(&current_tree, &transformation);
-                if grid.contains(&possible_tree) {
-                    let current_tree = possible_tree;
-                    let transformation : (i32,i32) = rotate(&transformation,90_f64);
-                    let possible_tree : (i32,i32) = transform(&current_tree, &transformation); 
-                    if grid.contains(&possible_tree) {
-                        squares_straight += 1;
-                    }
-            }
-            }
-        }
-    }
-
     let mut squares_rotate = 0;
     // I can only think of a dirty solution here. I barely understand how it works but through trial and error it works and without duplicates.
     // Blazingly fast, still
@@ -65,21 +34,20 @@ pub fn solve(input : String) -> String{
             let transformation = rotate(&difference(first_tree, second_tree),90_f64);
             let third_tree = transform(second_tree, &transformation);
             if 0_f64 >= angle(&transformation) && angle(&transformation) < 90_f64 && difference(first_tree, second_tree).0 >= 0 && difference(first_tree, second_tree).1 > 0 {
-                // println!("Trying: {}, {}, {}",pt(first_tree),pt(second_tree),pt(&third_tree));
                 if grid.contains(&third_tree) {
                 let transformation = rotate(&difference(second_tree, &third_tree),90_f64);
                 let fourth_tree = transform(&third_tree, &transformation);
-                // println!("possible square? : {}, {}, {}, {}",pt(first_tree),pt(second_tree),pt(&third_tree),pt(&fourth_tree));
                 if grid.contains(&fourth_tree) {
                     squares_rotate += 1;
-                    // println!("found square: {}, {}, {}, {}",pt(first_tree),pt(second_tree),pt(&third_tree),pt(&fourth_tree));
+
+                    if angle(&difference(&first_tree, &second_tree)).eq(&0_f64){
+                        squares_straight += 1;
+                    }
                 }
             }
             }
         }
     }
-
-    // println!("{}{}\n{}{}",grid.contains(&(0,0)),grid.contains(&(width,0)),grid.contains(&(0,height)),grid.contains(&(width,height)));
 
     format!("Squares: {}, accounted for rotation: {}", squares_straight, squares_rotate)
 }
@@ -100,10 +68,6 @@ fn difference (source : &(i32,i32), destination : &(i32,i32)) -> (i32,i32) {
         (source.0 - destination.0, source.1 - destination.1)
 
 }
-
-// fn print_tuple (tuple : &(i32,i32)) -> String {
-//     format!("({},{})",tuple.0,tuple.1)
-// } 
 
 fn angle (tuple : &(i32,i32)) -> f64 {
     (f64::from(tuple.0)/f64::from(tuple.1)).atan()
