@@ -45,5 +45,5 @@ pub fn solve(input : String) -> String{
 
 
 
-    format!("This grid has {} squares of trees", squares)
+    format!("Squares: {}", squares)
 }
