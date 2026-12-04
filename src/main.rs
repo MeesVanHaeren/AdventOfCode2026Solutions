@@ -1,5 +1,5 @@
 use crate::utils::file_reader::{get_input};
-use std::time::{Duration, SystemTime};
+use std::time::{SystemTime};
 
 mod day1;
 mod day2;

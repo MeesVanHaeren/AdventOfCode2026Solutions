@@ -33,23 +33,21 @@ pub fn solve(input : String) -> String{
             }
             let transformation = rotate(&difference(first_tree, second_tree),90_f64);
             let third_tree = transform(second_tree, &transformation);
-            if 0_f64 >= angle(&transformation) && angle(&transformation) < 90_f64 && difference(first_tree, second_tree).0 >= 0 && difference(first_tree, second_tree).1 > 0 {
                 if grid.contains(&third_tree) {
                 let transformation = rotate(&difference(second_tree, &third_tree),90_f64);
                 let fourth_tree = transform(&third_tree, &transformation);
                 if grid.contains(&fourth_tree) {
                     squares_rotate += 1;
 
-                    if angle(&difference(&first_tree, &second_tree)).eq(&0_f64){
+                    if difference(&first_tree, &second_tree).0.eq(&0) || difference(&first_tree, &second_tree).1.eq(&0){
                         squares_straight += 1;
                     }
                 }
             }
-            }
         }
     }
 
-    format!("Squares: {}, accounted for rotation: {}", squares_straight, squares_rotate)
+    format!("Squares: {}, accounted for rotation: {}", squares_straight/4, squares_rotate/4)
 }
 
 fn rotate (vector : &(i32,i32), degrees : f64) -> (i32,i32){
@@ -67,8 +65,4 @@ fn transform (vector : &(i32,i32), addition : &(i32,i32)) -> (i32,i32) {
 fn difference (source : &(i32,i32), destination : &(i32,i32)) -> (i32,i32) {
         (source.0 - destination.0, source.1 - destination.1)
 
-}
-
-fn angle (tuple : &(i32,i32)) -> f64 {
-    (f64::from(tuple.0)/f64::from(tuple.1)).atan()
 }
