@@ -42,15 +42,15 @@ pub fn solve(input : String) -> String {
         //         None => {waypoint_frequency.insert(waypoint,0);},
         // }}
 
-        let mut working_waypoints : Vec<usize>= input.chars().map(|x| give_waypoint_index(&x)).collect();
+        let mut working_waypoints : Vec<char>= input.chars().collect();
         let mut current_waypoint : usize = 0;
-        let mut out : Vec<char> = working_waypoints.iter().map(|x|ungive_waypoint_index(x)).collect();
+        let mut out : Vec<char> = working_waypoints.clone();
         
         for waypoint in out.iter_mut() {
-            working_waypoints.sort_by(|a,b| give_distance(&current_waypoint, a).cmp(&give_distance(&current_waypoint, b)));
+            working_waypoints.sort_by(|a,b| give_distance(&current_waypoint, &give_waypoint_index(a)).cmp(&give_distance(&current_waypoint, &give_waypoint_index(b))));
             let new_waypoint = working_waypoints.pop().unwrap();
-            current_waypoint = new_waypoint;
-            *waypoint = ungive_waypoint_index(&new_waypoint);
+            current_waypoint = give_waypoint_index(&new_waypoint);
+            *waypoint = new_waypoint;
         }
 
         out.iter().collect()
@@ -65,18 +65,6 @@ pub fn solve(input : String) -> String {
             'b' => 4,
             'v' => 5,
             _ => panic!("Unknown waypoint \"{}'\" in input!", waypoint),
-        }
-    }
-
-    fn ungive_waypoint_index(waypoint_index : &usize) -> char {
-        match waypoint_index {
-            0 => 'r',
-            1 => 'o',
-            2 => 'y',
-            3 => 'g',
-            4 => 'b',
-            5 => 'v',
-            _ => panic!("Unknown waypoint index \"{}'\" in transalted index...?", waypoint_index),
         }
     }
 
