@@ -12,6 +12,6 @@ pub fn get_input(path : &str) -> String {
     let mut output = String::new();
     return match file.read_to_string(&mut output) {
         Err(why) => panic!("couldn't read {}: {}", &path.display(), why),
-        Ok(_) => output
+        Ok(_) => output.trim().to_string()
     };
 }

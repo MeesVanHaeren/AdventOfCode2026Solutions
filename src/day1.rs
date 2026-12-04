@@ -1,12 +1,9 @@
-use crate::utils::file_reader::{get_input};
-
 struct IdCounter {
     id : usize,
     amount : usize 
 }
 
-pub fn solve() -> String {
-    let input : String = get_input("inputs/day1.txt");
+pub fn solve(input : String) -> String {
 
     let mut id_counts : Vec<IdCounter> = vec![];
     let ids : Vec<usize> = input.split("\n").map(|x| x.parse().unwrap()).collect();
