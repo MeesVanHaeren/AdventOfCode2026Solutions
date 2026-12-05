@@ -2,7 +2,7 @@ use std::cmp::Ordering;
 
 // Notes!!
 
-// The series of waypoints looks sus to me. Like why are we talking in strings here and not numbers?
+// The series of waypoints looks sus to me. Like why are we talking in goblins here and not numbers?
 // R is 0, O is 1, Y is 2, G is 3 etc etc.
 // That would mean that traveling from 0 to 3 is... 3? And traveling from 3 to 0(7) is 4? So like, you subtract the current position from
 // The second position??? That sounds dumb? Like genuinely why not just view this as numbers?
