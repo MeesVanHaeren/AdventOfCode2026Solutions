@@ -23,22 +23,22 @@ use std::collections::HashSet;
 
 
 pub fn solve(input : String) -> String{
-        format!("Operations needed for barcodes: {} \n Operations needed for barcode: {}", solve_barcodes(&input), solve_barcode(&input))
+        format!("Operations needed for barcodes: {} \n Operations needed for barcode: {}", solve_barcodes(&input), solve_barcode(&input.chars().filter(|x| *x != '\n').collect()))
     }
 
 fn solve_barcodes(input : &String) -> usize {
-    let input : Vec<Vec<char>> = input.split("\n").map(|x| x.chars().collect()).collect();
+    let input : Vec<String> = input.split("\n").map(|x| x.to_string()).collect();
 
     let mut operations = 0;
 
     for row in input {
-        operations += bruteforce_barcode(&row)
+        operations += solve_barcode(&row);
     }
     operations
 }
 
 fn solve_barcode(input : &String) -> usize {
-    let input : Vec<char> = input.chars().filter(|x| *x != '\n').collect();
+    let input : Vec<char> = input.chars().collect();
 
     'try_size: for slice_size in 1.. {
         let mut merged_slice :Vec<char> = vec!['?';slice_size];
@@ -62,84 +62,12 @@ fn solve_barcode(input : &String) -> usize {
                 if *pair.0 == '?' && *pair.1 != '?' {
                     *pair.0 = *pair.1
                 } else if *pair.0 != '?' && *pair.1 != '?' && *pair.0 != *pair.1 {
-                    // println!("rejected size {} over pair {} {}",slice_size, pair.0, pair.1);
                     continue 'try_size;
                 }
             }
         }
-
-        // Cool! So the pattern fits
-        // println!("Pattern found! {}", merged_slice.iter().collect::<String>());
-
-        // Lol I don't even have to do this
-        // --------------------------------
-        // for character in merged_slice.iter_mut() {
-        //     if *character == '?' {
-        //         *character = 'g';
-        //     }
-        // }
-
         return merged_slice.len()
-
     }
-
+    panic!("Unreachable code called!");
     0
 }
-
-fn bruteforce_barcode(input : &Vec<char>) -> usize {
-    let goblins = get_goblins(input);
-        
-        if goblins.is_empty() {
-            // if anything fits, just r would do it, but like, I'm not gonna check
-            return 1
-        }
-
-        let mut cycles = vec![goblins.iter().cycle().peekable()];
-
-        loop {
-            let attempt : Vec<char> = cycles.iter_mut().map(|x| **x.peek().unwrap()).collect();
-            
-            // println!("Trying: {}",attempt.iter().collect::<String>());
-
-            if pattern_fits(&attempt, input) {
-                return attempt.len() as usize;
-            }
-            
-            let mut rollOver = true;
-            for counter in cycles.iter_mut() {
-                if rollOver {
-                let goblin = counter.next();
-
-                if goblin != goblins.last() {
-                    rollOver = false;
-                }
-            }
-        }
-
-            if rollOver == true {
-                cycles.push(goblins.iter().cycle().peekable());
-            }
-
-            }
-}
-
-fn get_goblins(input : &Vec<char>) -> Vec<char> {
-    let mut set = HashSet::<char>::new();
-    input.into_iter().for_each(|x| {set.insert(*x);});
-    set.into_iter().filter(|x| *x != '?').collect()
-}
-
-fn pattern_fits(pattern: &Vec<char>, sequence: &Vec<char>) -> bool {
-
-    for pair in sequence.iter().zip(pattern.iter().cycle()) {
-        if *pair.0 == '?' {
-            continue;
-        }
-        if *pair.0 != *pair.1 {
-            return false
-        }
-    }
-
-    true
-}
-
