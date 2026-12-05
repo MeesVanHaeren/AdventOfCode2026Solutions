@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 // This one will be quite easy to bruteforce if you simply limit your possibility space. A lot of these
 // barcodes aren't that wrong, and most of them don't even have all 7 goblins.
 
@@ -69,5 +67,4 @@ fn solve_barcode(input : &String) -> usize {
         return merged_slice.len()
     }
     panic!("Unreachable code called!");
-    0
 }
