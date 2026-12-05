@@ -10,12 +10,24 @@ use std::collections::HashSet;
 
 // In order to start I'll need a function that gives me the goblins in a given row, and a function that tests the validity of a given pattern. 
 
+// -----
+// 
+// For part 2, bruteforcing isn't possible. I need to start thinking about patterns.
+// One could for example, try to turn the input into slices of increasing size, to see if all of its goblins overlap
+// Because if they do, all you have to do is solve one slice.
+// An algorithm I could try for this is one that merges every slice into one.
+// so r??b?b?b becomes r? -> ?b -> ?b -> ?b becomes rb; the pattern.
+// if this algo encounters any incompatible slices it immedeately aborts.
+
+// in order to prevent reads out of bounds I can chain the input into a repeat()'ing iter of '?'s
+
+
 pub fn solve(input : String) -> String{
-        format!("Operations needed to print barcodes: {} \n Operations needed to print barcode: {}", solve_barcodes(&input), solve_barcode(&input))
+        format!("Operations needed for barcodes: {} \n Operations needed for barcode: {}", solve_barcodes(&input), solve_barcode(&input))
     }
 
 fn solve_barcodes(input : &String) -> usize {
-    let mut input : Vec<Vec<char>> = input.split("\n").map(|x| x.chars().collect()).collect();
+    let input : Vec<Vec<char>> = input.split("\n").map(|x| x.chars().collect()).collect();
 
     let mut operations = 0;
 
@@ -26,7 +38,51 @@ fn solve_barcodes(input : &String) -> usize {
 }
 
 fn solve_barcode(input : &String) -> usize {
-    // bruteforce_barcode(&input.chars().filter(|x| *x != '\n').collect())
+    let input : Vec<char> = input.chars().filter(|x| *x != '\n').collect();
+
+    'try_size: for slice_size in 1.. {
+        let mut merged_slice :Vec<char> = vec!['?';slice_size];
+
+        for slice_offset in 0.. {
+            let start = slice_offset*slice_size;
+            let upper = slice_offset*slice_size+slice_size;
+            let slice : &[char];
+
+            if start > input.len() {
+                break;
+            }
+
+            if upper <= input.len(){
+                slice = &input[start..upper];
+            } else {
+                slice = &input[start..];
+            }
+
+            for pair in merged_slice.iter_mut().zip(slice.iter()) {
+                if *pair.0 == '?' && *pair.1 != '?' {
+                    *pair.0 = *pair.1
+                } else if *pair.0 != '?' && *pair.1 != '?' && *pair.0 != *pair.1 {
+                    // println!("rejected size {} over pair {} {}",slice_size, pair.0, pair.1);
+                    continue 'try_size;
+                }
+            }
+        }
+
+        // Cool! So the pattern fits
+        // println!("Pattern found! {}", merged_slice.iter().collect::<String>());
+
+        // Lol I don't even have to do this
+        // --------------------------------
+        // for character in merged_slice.iter_mut() {
+        //     if *character == '?' {
+        //         *character = 'g';
+        //     }
+        // }
+
+        return merged_slice.len()
+
+    }
+
     0
 }
 
@@ -43,7 +99,7 @@ fn bruteforce_barcode(input : &Vec<char>) -> usize {
         loop {
             let attempt : Vec<char> = cycles.iter_mut().map(|x| **x.peek().unwrap()).collect();
             
-            println!("Trying: {}",attempt.iter().collect::<String>());
+            // println!("Trying: {}",attempt.iter().collect::<String>());
 
             if pattern_fits(&attempt, input) {
                 return attempt.len() as usize;
