@@ -75,16 +75,18 @@ pub fn solve(input : String) -> String {
         
     }
 
-    let size = (lights.len() as f64).sqrt();
+    let mut grid : Vec<Vec<i32>> = vec![Vec::new()];
 
-    let limit : i32 = (size / 2_f64).ceil() as i32;
+    let size = (lights.len() as f64).sqrt() as i32;
+
+    let middle : i32 = (size as f64 / 2_f64).floor() as i32;
 
     //grab an arbitrary corner
     let mut current_id : i32 = {lights.values().filter(|x| x.amount_of_neighbors() == 2).next().unwrap().id};
     let mut next_id : i32 = 0;
 
     // Initial run to create a base
-    for number in 0..limit {
+    for number in 0..size {
 
         let mut target  = 0;
         {
@@ -104,15 +106,17 @@ pub fn solve(input : String) -> String {
 
         {
             lights.get_mut(&current_id).unwrap().visited = true;
+            grid.last_mut().unwrap().push(current_id);
         }
         current_id = target;
     }
 
     current_id = next_id;
 
-    for meta_number in 0..limit-1 {
+    for meta_number in 0..size-1 {
         current_id = next_id;
-        for number in 0..limit{
+        grid.push(Vec::new());
+        for number in 0..size{
         let mut target  = 0;
         
         let current_neighbors = {lights.get(&current_id).unwrap().neighbors.iter().map(|x| *x).collect::<Vec<i32>>()};
@@ -142,17 +146,13 @@ pub fn solve(input : String) -> String {
 
         {
             lights.get_mut(&current_id).unwrap().visited = true;
-        }
-        // While debugging I found that it not finding any elligible targets meant that it had found the center.
-        // So a target of 0 means it's done, which it already would have been. Happy accident I guess.
-        if target == 0 {
-            break;
+            grid.last_mut().unwrap().push(current_id);
         }
         current_id = target;
     }
     }
 
-    return format!("Center: {current_id}");
+    return format!("Center: {}", grid[middle as usize][middle as usize]);
 }
 
 fn has_neighbors_that_are_visited (lights : &HashMap<i32,Light>,id : &i32) -> bool{
