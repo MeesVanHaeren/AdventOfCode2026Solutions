@@ -1,3 +1,11 @@
+// For day 5: I can keep a list of numbers that I know I can reach (hash set?), and numbers I have yet to process (queue?). 
+// The algo starts at 0, then applies all operations to that. all of those products get added to the known and to process list.
+
+// A product that comes out of an operation gets compared to the known list, and if it's not on there it gets added, and also added to the to process list. 
+
+// If the to process queue is empty the algorithm is finished, and the known reachable numbers list gets summed up.
+
+
 use std::collections::HashSet;
 
 trait Operation {
