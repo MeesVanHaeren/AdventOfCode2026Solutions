@@ -6,6 +6,7 @@ mod day2;
 mod day3;
 mod day4;
 mod day5;
+mod day6;
 mod utils;
 
 fn main() {
@@ -15,5 +16,6 @@ fn main() {
     println!("Day 3: \n {}", day3::solve(get_input("inputs/day3.txt")));
     println!("Day 4: \n {}", day4::solve(get_input("inputs/day4.txt")));
     println!("Day 5: \n {}", day5::solve(get_input("inputs/day5.txt")));
+    println!("Day 6: \n {}", day6::solve(get_input("inputs/day6.txt")));
     println!("Done in: {} milliseconds",SystemTime::now().duration_since(time_at_start).unwrap().as_millis());
 }
