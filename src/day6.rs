@@ -121,9 +121,7 @@ pub fn solve(input : String) -> String {
         current_id = target;
     }
 
-    current_id = next_id;
-
-    for meta_number in 0..size-1 {
+    for _ in 0..size-1 {
         current_id = next_id;
         grid.push(Vec::new());
         for number in 0..size{
@@ -185,7 +183,7 @@ pub fn solve(input : String) -> String {
     grid.iter_mut().for_each(|x| x.reverse());
 }
 
-    return format!("Center: {} Location of {}: {},{}", grid[middle as usize][middle as usize],GOAL_LIGHT,goal_coordinates.0,goal_coordinates.1);
+    return format!("Center: {}, Absolute coordinates of {}: {},{}", grid[middle as usize][middle as usize],GOAL_LIGHT,goal_coordinates.0,goal_coordinates.1);
 }
 
 fn has_neighbors_that_are_visited (lights : &HashMap<i32,Light>,id : &i32) -> bool{
