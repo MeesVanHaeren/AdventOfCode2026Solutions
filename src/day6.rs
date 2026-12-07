@@ -44,6 +44,16 @@ impl fmt::Display for Light{
     }
 }
 
+struct Pin {
+    light_id : i32,
+    coordinates : (isize, isize)
+}
+
+const COORDINATE_1 : Pin = Pin { light_id : 1, coordinates: (47,30) };
+const COORDINATE_2 : Pin = Pin { light_id : 2, coordinates: (29,59) };
+const COORDINATE_3 : Pin = Pin { light_id : 3, coordinates: (56,35) };
+const GOAL_LIGHT : i32 = 2026;
+
 pub fn solve(input : String) -> String {
     let mut lights : HashMap<i32,Light> = HashMap::new();
 
@@ -124,8 +134,7 @@ pub fn solve(input : String) -> String {
         if number == 0 {
 
         {
-        let current = lights.get(&current_id).unwrap();
-        for neighbor_id in current.neighbors.iter() {
+        for neighbor_id in current_neighbors.iter() {
             let neighbor = lights.get(&neighbor_id).unwrap();
             if neighbor.amount_of_neighbors() < 4 && !neighbor.visited {
                 next_id = *neighbor_id;
@@ -152,7 +161,31 @@ pub fn solve(input : String) -> String {
     }
     }
 
-    return format!("Center: {}", grid[middle as usize][middle as usize]);
+    let mut goal_coordinates : (isize, isize) = (0,0);
+
+    //try to mirror it once
+    for _ in 0..2 {
+    //try to rotate it 3 times
+    for _ in 0..4 {
+        // get the grid coordinate of of Pin 1
+        let light_1 = get_coordinates_of_light(&grid, COORDINATE_1.light_id).unwrap();
+        let light_2 = get_coordinates_of_light(&grid, COORDINATE_2.light_id).unwrap();
+        let light_3 = get_coordinates_of_light(&grid, COORDINATE_3.light_id).unwrap();
+        
+        if (light_2.0 - light_1.0, light_2.1 - light_1.1) == (COORDINATE_2.coordinates.0 - COORDINATE_1.coordinates.0,COORDINATE_2.coordinates.1 - COORDINATE_1.coordinates.1){
+            if (light_3.0 - light_1.0, light_3.1 - light_1.1) == (COORDINATE_3.coordinates.0 - COORDINATE_1.coordinates.0,COORDINATE_3.coordinates.1 - COORDINATE_1.coordinates.1){
+                let goal_grid_coordinates = get_coordinates_of_light(&grid, GOAL_LIGHT).unwrap();
+                goal_coordinates = (COORDINATE_1.coordinates.0 + (goal_grid_coordinates.0 - light_1.0),COORDINATE_1.coordinates.1 + (goal_grid_coordinates.1 - light_1.1));
+                break;
+            }
+        }
+
+        grid = rotate(&grid);
+    }
+    grid.iter_mut().for_each(|x| x.reverse());
+}
+
+    return format!("Center: {} Location of {}: {},{}", grid[middle as usize][middle as usize],GOAL_LIGHT,goal_coordinates.0,goal_coordinates.1);
 }
 
 fn has_neighbors_that_are_visited (lights : &HashMap<i32,Light>,id : &i32) -> bool{
@@ -161,10 +194,31 @@ fn has_neighbors_that_are_visited (lights : &HashMap<i32,Light>,id : &i32) -> bo
     let neighbors : Vec<&Light> = light.neighbors.iter().map(|x| lights.get(&x).unwrap()).collect();
 
     for neighbor in neighbors {
-        if neighbor.visited {
-            return true
-        }
+        if neighbor.visited {return true}
     }
 
     return false
+}
+
+fn get_coordinates_of_light (light_grid : &Vec<Vec<i32>>, expected_light : i32) -> Option<(isize,isize)> {
+    for row in 0..light_grid.len(){
+        for column in 0..light_grid[row].len() {
+            if light_grid[row][column] == expected_light {
+                // I tried and tried and tried but this is the only way to get results that make sense and now I'm really disoriented so I'm just gonna roll with it. X is up and Y is down why not
+                return Some((row as isize,column as isize))
+            }
+        }
+    }
+    None
+}
+
+fn rotate(grid : &Vec<Vec<i32>>) -> Vec<Vec<i32>> {
+    let mut out : Vec<Vec<i32>> = grid.clone();
+    for row in 0..grid.len() {
+        for column in 0..grid.len() {
+            out[column][row] = grid[row][column]; 
+        }
+    }
+    out.iter_mut().for_each(|x| x.reverse());
+    out
 }

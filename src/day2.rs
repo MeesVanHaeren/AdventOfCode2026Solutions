@@ -31,10 +31,9 @@ pub fn solve(input : String) -> String {
     }
 
     fn sort_waypoints (input : &String) -> String {
-        // let mut waypoint_frequency : HashMap<char, usize> = HashMap::new();
-
         // Clean way to get a count of things, remember this
         //----------------------------------------------------
+        // let mut waypoint_frequency : HashMap<char, usize> = HashMap::new();
         // for waypoint in input.chars(){
         //     match waypoint_frequency.get_mut(&waypoint) {
         //         Some(count) => *count += 1,
