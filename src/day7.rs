@@ -105,7 +105,7 @@ fn evaluate (instructions : &HashMap<String, Vec<String>>, location : Vec<String
             ((from_coords.0 as isize + ((to_coords.0 as isize - from_coords.0 as isize)/2)) as usize,(from_coords.1 as isize + ((to_coords.1 as isize - from_coords.1 as isize)/2)) as usize)
         },
         _ => {
-            let mut split = word.split(',');
+            let split = word.split(',');
 
             let mut coordinates : Vec<isize> = vec![];
 

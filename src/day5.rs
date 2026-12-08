@@ -7,6 +7,7 @@
 
 
 use std::collections::HashSet;
+use std::collections::VecDeque;
 
 trait Operation {
     fn evaluate (&self, input : i32) -> i32;
@@ -123,34 +124,44 @@ impl Operation for Backspace {
     }
 }
 
-
 pub fn solve(input : String) -> String {
+    format!("Sum of reachable numbers with 3: {} Sum of reachable numbers: {}",solve_3_bruteforce(&input), solve_smart(&input))
+}
 
-    let mut operations : Vec<Box<dyn Operation>> = vec![];
+fn solve_smart(input : &String) -> String {
+    let operations = get_operations(input);
 
-    for button in input.split(" ") {
-        // I forgot how to parse the clean way, so this is it.
+    let mut queue : VecDeque<i32> = VecDeque::new();
+    queue.push_back(0);
+    let mut known_digits : HashSet<i32> = HashSet::new();
+    known_digits.insert(0);
 
-        let mut button_chars = button.chars();
-        let first = button_chars.nth(1).expect(&format!("Unexpected button {button}"));
-        match first {
-            'b' => operations.push(Box::new(Backspace::new())),
-            'o' => operations.push(Box::new(Octal::new())),
-            '*' => operations.push(Box::new(Multiply::new(button_chars.next().expect(&format!("Unexpected button {button}")).to_string().parse().expect(&format!("Unexpected button {button}"))))),
-            '/' => operations.push(Box::new(Divide::new(button_chars.next().expect(&format!("Unexpected button {button}")).to_string().parse().expect(&format!("Unexpected button {button}"))))),
-            _ => {
-                // The only valid options left are append and replace, who both start with a number
-                let first_number : i32 = first.to_string().parse().expect(&format!("Unexpected button {button}"));
-                // next() to either ] or -
-                button_chars.next();
-                // next() to either nothing or >
-                match button_chars.next() {
-                    Some(_) => operations.push(Box::new(Replace::new(first_number,button_chars.next().expect(&format!("Unexpected button {button}")).to_string().parse().expect(&format!("Unexpected button {button}"))))),
-                    None => operations.push(Box::new(Append::new(first_number)))
-                }
+    loop{
+        if queue.len() <= 0 {
+            break;
+        }
+
+        let current_digit = queue.pop_front().unwrap();
+
+        for operation in &operations {
+            let result = operation.evaluate(current_digit);
+
+            if result < 10000 {
+            // Insert returns true if the value was previously unknown and false if it already knew the value
+            if known_digits.insert(result) {
+                queue.push_back(result);
             }
         }
+        }
     }
+
+    let sum = known_digits.iter().map(|x| *x).reduce(|a, b| a+b).expect("unexpectedly, no numbers were reachable");
+    sum.to_string()
+}
+
+
+fn solve_3_bruteforce(input : &String) -> String {
+    let operations = get_operations(input);
 
     let mut reachable_numbers : HashSet<i32> = HashSet::new();
 
@@ -191,5 +202,34 @@ pub fn solve(input : String) -> String {
 
     let sum : i32 = reachable_numbers.iter().map(|x| *x).reduce(|a, b| a+b).expect("unexpectedly, no numbers were reachable");
 
-    format!("Sum of reachable numbers: {sum}")
+    sum.to_string()
+}
+
+fn get_operations (input : &String) -> Vec<Box<dyn Operation>> {
+    let mut operations : Vec<Box<dyn Operation>> = vec![];
+
+    for button in input.split(" ") {
+        // I forgot how to parse the clean way, so this is it.
+
+        let mut button_chars = button.chars();
+        let first = button_chars.nth(1).expect(&format!("Unexpected button {button}"));
+        match first {
+            'b' => operations.push(Box::new(Backspace::new())),
+            'o' => operations.push(Box::new(Octal::new())),
+            '*' => operations.push(Box::new(Multiply::new(button_chars.next().expect(&format!("Unexpected button {button}")).to_string().parse().expect(&format!("Unexpected button {button}"))))),
+            '/' => operations.push(Box::new(Divide::new(button_chars.next().expect(&format!("Unexpected button {button}")).to_string().parse().expect(&format!("Unexpected button {button}"))))),
+            _ => {
+                // The only valid options left are append and replace, who both start with a number
+                let first_number : i32 = first.to_string().parse().expect(&format!("Unexpected button {button}"));
+                // next() to either ] or -
+                button_chars.next();
+                // next() to either nothing or >
+                match button_chars.next() {
+                    Some(_) => operations.push(Box::new(Replace::new(first_number,button_chars.next().expect(&format!("Unexpected button {button}")).to_string().parse().expect(&format!("Unexpected button {button}"))))),
+                    None => operations.push(Box::new(Append::new(first_number)))
+                }
+            }
+        }
+    }
+    operations
 }
